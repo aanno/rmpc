@@ -96,6 +96,15 @@ fn main_task<B: Backend + std::io::Write>(
         }
     };
 
+    #[cfg(feature = "local_playback")]
+    let mut local_playback = crate::core::local_playback::LocalPlayback::new(&ctx);
+    #[cfg(not(feature = "local_playback"))]
+    if ctx.config.local_playback.is_some() {
+        status_warn!(
+            "local_playback is configured, but rmpc was built without the feature local_playback"
+        );
+    }
+
     // Execute on_song_change at startup if
     // configured and current song is available.
     if ctx.config.exec_on_song_change_at_start
@@ -653,6 +662,10 @@ fn main_task<B: Backend + std::io::Write>(
                             }
 
                             ctx.last_status_update = Instant::now();
+                            #[cfg(feature = "local_playback")]
+                            if let Some(local_playback) = &mut local_playback {
+                                local_playback.update(&ctx);
+                            }
                             render_wanted = true;
                         }
                         (GLOBAL_VOLUME_UPDATE, None, MpdQueryResult::Volume(volume)) => {
@@ -661,6 +674,10 @@ fn main_task<B: Backend + std::io::Write>(
                         }
                         (GLOBAL_OUTPUTS_UPDATE, None, MpdQueryResult::Outputs(outputs)) => {
                             ctx.outputs = outputs;
+                            #[cfg(feature = "local_playback")]
+                            if let Some(local_playback) = &mut local_playback {
+                                local_playback.update(&ctx);
+                            }
                             render_wanted = true;
                         }
                         (GLOBAL_QUEUE_UPDATE, None, MpdQueryResult::Queue(queue)) => {
@@ -790,6 +807,12 @@ fn main_task<B: Backend + std::io::Write>(
                         }
                     }
                 }
+                #[cfg(feature = "local_playback")]
+                AppEvent::LocalPlayback(event) => {
+                    if let Some(local_playback) = &mut local_playback {
+                        local_playback.on_event(event, &ctx);
+                    }
+                }
                 AppEvent::Reconnected => {
                     events_to_ignore.clear();
                     for ev in [
@@ -810,6 +833,10 @@ fn main_task<B: Backend + std::io::Write>(
                     if ctx.status.state != State::Stop {
                         _update_loop_guard = None;
                         ctx.status.state = State::Stop;
+                    }
+                    #[cfg(feature = "local_playback")]
+                    if let Some(local_playback) = &mut local_playback {
+                        local_playback.update(&ctx);
                     }
                     if connected {
                         status_error!("rmpc lost connection to MPD and will try to reconnect");

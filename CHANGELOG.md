@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- `local_playback` config option (cargo feature `local_playback`, needs GStreamer) to play the
+  stream an output of the current partition publishes (`stream_uri`/`stream_mime` attributes, e.g.
+  a Snapcast or httpd output) on this machine, following the partition's play state
+- Output attributes are parsed instead of being logged as unknown keys
+
 ### Changed
 
 ### Fixed

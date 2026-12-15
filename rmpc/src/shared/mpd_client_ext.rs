@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{BTreeMap, HashMap},
     path::{Path, PathBuf},
     sync::Arc,
 };
@@ -313,6 +313,7 @@ impl<T: MpdClient + MpdCommand + ProtoClient> MpdClientExt for T {
                         name: std::mem::take(&mut current.name),
                         enabled: current.enabled,
                         plugin: std::mem::take(&mut current.plugin),
+                        attributes: std::mem::take(&mut current.attributes),
                         kind: PartitionedOutputKind::CurrentPartition,
                     });
                 } else {
@@ -321,6 +322,7 @@ impl<T: MpdClient + MpdCommand + ProtoClient> MpdClientExt for T {
                         name: output.name,
                         enabled: false,
                         plugin: output.plugin,
+                        attributes: BTreeMap::new(),
                         kind: PartitionedOutputKind::OtherPartition,
                     });
                 }
@@ -348,6 +350,7 @@ impl<T: MpdClient + MpdCommand + ProtoClient> MpdClientExt for T {
                     PartitionedOutputKind::CurrentPartition
                 },
                 plugin: output.plugin,
+                attributes: output.attributes,
             })
             .collect())
     }
@@ -672,6 +675,9 @@ pub struct PartitionedOutput {
     pub name: String,
     pub enabled: bool,
     pub plugin: String,
+    /// The output's attributes; empty for an output on another partition.
+    #[cfg_attr(not(feature = "local_playback"), allow(dead_code))]
+    pub attributes: BTreeMap<String, String>,
     pub kind: PartitionedOutputKind,
 }
 

@@ -7,6 +7,7 @@ use cava::{Cava, CavaFile};
 use clap::Parser;
 use cli::{Args, OnOff, OnOffOneshot};
 use itertools::Itertools;
+use local_playback::LocalPlaybackConfig;
 use rmpc_mpd::address::{MpdAddress, MpdPassword};
 use rmpc_shared::paths::utils::{absolute_env_var_expand_path, env_var_expand, tilde_expand};
 use search::SearchFile;
@@ -22,6 +23,7 @@ pub mod cli;
 pub mod cli_config;
 mod defaults;
 pub mod keys;
+pub mod local_playback;
 mod search;
 pub mod sort_mode;
 pub mod tabs;
@@ -92,6 +94,7 @@ pub struct Config {
     pub on_exit: Option<Arc<Vec<String>>>,
     pub quit_closes_modal: bool,
     pub queue_disable_current_item_style_timeout_ms: Option<Duration>,
+    pub local_playback: Option<LocalPlaybackConfig>,
 }
 
 impl Default for Config {
@@ -165,6 +168,7 @@ pub struct ConfigFile {
     pub on_exit: Option<Vec<String>>,
     pub quit_closes_modal: bool,
     pub queue_disable_current_item_style_timeout_ms: Option<u64>,
+    pub local_playback: Option<LocalPlaybackConfig>,
 }
 
 #[derive(Debug, Serialize, Deserialize, Copy, Clone, PartialEq, Eq)]
@@ -241,6 +245,7 @@ impl Default for ConfigFile {
             on_exit: None,
             quit_closes_modal: false,
             queue_disable_current_item_style_timeout_ms: None,
+            local_playback: None,
         }
     }
 }
@@ -399,6 +404,7 @@ impl ConfigFile {
             queue_disable_current_item_style_timeout_ms: self
                 .queue_disable_current_item_style_timeout_ms
                 .map(Duration::from_millis),
+            local_playback: self.local_playback,
         };
 
         if skip_album_art_check {

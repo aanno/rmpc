@@ -12,9 +12,15 @@ rust-version.workspace = true
 [lints]
 workspace = true
 
+[features]
+# Plays the current partition's stream on this machine (`local_playback` in
+# the config); needs GStreamer.
+local_playback = ["dep:mpd-stream-player"]
+
 [dependencies]
 rmpc-mpd = { workspace = true }
 rmpc-shared = { workspace = true }
+mpd-stream-player = { workspace = true, optional = true }
 ansi_colours = { workspace = true }
 anyhow = { workspace = true }
 base64 = { workspace = true }

@@ -13,6 +13,9 @@ rust-version = "1.97.1"
 [workspace.dependencies]
 rmpc-mpd = { path = "rmpc-mpd", version = "0.0.1" }
 rmpc-shared = { path = "rmpc-shared", version = "0.0.1" }
+# Local playback (feature `local_playback` of rmpc). For now a path into
+# gstreamer-snapcast-rs, which holds this checkout; MIT OR Apache-2.0.
+mpd-stream-player = { path = "../../crates/mpd-stream-player" }
 
 clap ={ version = "4.5.56", features = ["derive", "cargo", "string" ] }
 strum = { version = "0.27.2", features = ["derive"] }

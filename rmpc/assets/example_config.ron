@@ -30,6 +30,10 @@
     auto_open_downloads: true,
     quit_closes_modal: false,
     queue_disable_current_item_style_timeout_ms: None,
+    // Plays the partition's stream here; needs rmpc built with the feature
+    // `local_playback`. E.g. (room: "kitchen", name: "Kitchen", sink: "autoaudiosink",
+    // latency_ms: 0, fallback_url: "http://music.lan:8000/")
+    local_playback: None,
     album_art: (
         method: Auto,
         max_size_px: (width: 1200, height: 1200),

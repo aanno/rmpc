@@ -166,6 +166,8 @@ pub(crate) enum AppEvent {
         stream: IpcStream,
         targets: Vec<RemoteCommandQuery>,
     },
+    #[cfg(feature = "local_playback")]
+    LocalPlayback(crate::core::local_playback::LocalPlaybackEvent),
     IgnoreIdleEvent(IdleEvent),
     UnIgnoreIdleEvent(IdleEvent),
     ReconcileIdleEvent(IdleEvent),

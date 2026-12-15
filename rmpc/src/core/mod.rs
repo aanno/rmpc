@@ -3,6 +3,8 @@ pub mod command;
 pub mod config_watcher;
 pub mod event_loop;
 pub mod input;
+#[cfg(feature = "local_playback")]
+pub mod local_playback;
 pub mod lyrics_watcher;
 pub mod scheduler;
 pub mod socket;

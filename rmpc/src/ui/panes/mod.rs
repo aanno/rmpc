@@ -1586,6 +1586,7 @@ mod format_tests {
                 name: name.to_owned(),
                 enabled,
                 plugin: "pipewire".to_owned(),
+                attributes: std::collections::BTreeMap::new(),
                 kind,
             }
         }
