@@ -84,6 +84,8 @@ pub struct Ctx {
     pub(crate) key_resolver: KeyResolver,
     pub(crate) ytdlp_manager: YtDlpManager,
     pub(crate) cached_queue_time_total: Duration,
+    /// Whether local playback is on; `None` if rmpc was built without it.
+    pub(crate) local_playback_on: Option<bool>,
 }
 
 #[bon]
@@ -148,6 +150,7 @@ impl Ctx {
             input: InputManager::default(),
             key_resolver,
             cached_queue_time_total,
+            local_playback_on: None,
         })
     }
 

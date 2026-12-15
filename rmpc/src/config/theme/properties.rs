@@ -84,6 +84,17 @@ pub enum StatusPropertyFile {
         #[serde(default)]
         off_style: Option<StyleFile>,
     },
+    /// Whether local playback is on; nothing if rmpc was built without it.
+    LocalPlayback {
+        #[serde(default = "defaults::default_on_label")]
+        on_label: String,
+        #[serde(default = "defaults::default_off_label")]
+        off_label: String,
+        #[serde(default)]
+        on_style: Option<StyleFile>,
+        #[serde(default)]
+        off_style: Option<StyleFile>,
+    },
     SingleV2 {
         #[serde(default = "defaults::default_on_label")]
         on_label: String,
@@ -175,6 +186,12 @@ pub enum StatusProperty {
         off_style: Option<Style>,
     },
     Random {
+        on_label: String,
+        off_label: String,
+        on_style: Option<Style>,
+        off_style: Option<Style>,
+    },
+    LocalPlayback {
         on_label: String,
         off_label: String,
         on_style: Option<Style>,
@@ -467,6 +484,18 @@ impl TryFrom<StatusPropertyFile> for StatusProperty {
             },
             StatusPropertyFile::RepeatV2 { on_label, off_label, on_style, off_style } => {
                 StatusProperty::Repeat {
+                    on_label,
+                    off_label,
+                    on_style: on_style
+                        .map(|s| -> Result<_> { s.to_config_or(None, None) })
+                        .transpose()?,
+                    off_style: off_style
+                        .map(|s| -> Result<_> { s.to_config_or(None, None) })
+                        .transpose()?,
+                }
+            }
+            StatusPropertyFile::LocalPlayback { on_label, off_label, on_style, off_style } => {
+                StatusProperty::LocalPlayback {
                     on_label,
                     off_label,
                     on_style: on_style

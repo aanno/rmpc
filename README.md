@@ -27,6 +27,39 @@ Description, configuration and installation methods can be found on [the rmpc we
 
 And more to come
 
+## Local playback (this fork, branch `aanno/local-playback`)
+
+Rmpc can play the current partition's audio on the machine it runs on: the stream an output
+of the partition publishes in its `stream_uri` and `stream_mime` attributes (a Snapcast stream,
+in sync with every other room; else, e.g., MPD's httpd output). It follows the partition: play
+plays, stop stops, pause keeps a Snapcast stream joined and tears an HTTP stream down.
+
+Build it with the cargo feature (it needs GStreamer; Snapcast streams also need the `snapsrc`
+GStreamer plugin from gstreamer-snapcast-rs, found at runtime):
+
+```bash
+cargo build --release --features local_playback
+```
+
+Configure it in `config.ron` (every field is optional; these are the defaults, except that
+without a `local_playback` section it starts off):
+
+```ron
+local_playback: (
+    enabled: true,           // on when rmpc starts
+    room: None,              // the Snapcast room's id (host-id); default "<hostname>-rmpc"
+    name: None,              // the name controllers show for a new room; default the hostname
+    sink: "autoaudiosink",   // the GStreamer audio sink, as a gst-launch-1.0 description
+    latency_ms: 0,           // extra output latency of this machine (Snapcast)
+    fallback_url: None,      // played when no output publishes a stream, e.g. an httpd output
+),
+```
+
+The key `H` (action `ToggleLocalPlayback`) switches it on and off. The default header shows it
+as `H` in the `[zxcvH]` box, highlighted while on; the status property `LocalPlayback` (with
+`on_label`, `off_label`, `on_style`, `off_style`) shows it in your own header. Changes to the
+`local_playback` section take effect when rmpc starts again.
+
 ## Discussion
 
 * Open a discussion in the [repository](https://github.com/mierak/rmpc/discussions)

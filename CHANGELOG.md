@@ -9,6 +9,9 @@ All notable changes to this project will be documented in this file.
 - `local_playback` config option (cargo feature `local_playback`, needs GStreamer) to play the
   stream an output of the current partition publishes (`stream_uri`/`stream_mime` attributes, e.g.
   a Snapcast or httpd output) on this machine, following the partition's play state
+- `ToggleLocalPlayback` action (default `H`) to switch local playback on and off, the
+  `LocalPlayback` status property and an `H` in the default header showing it, and the
+  `local_playback.enabled` option for its state at the start
 - Output attributes are parsed instead of being logged as unknown keys
 
 ### Changed

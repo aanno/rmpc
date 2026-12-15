@@ -97,7 +97,7 @@ fn main_task<B: Backend + std::io::Write>(
     };
 
     #[cfg(feature = "local_playback")]
-    let mut local_playback = crate::core::local_playback::LocalPlayback::new(&ctx);
+    let mut local_playback = crate::core::local_playback::LocalPlayback::new(&mut ctx);
     #[cfg(not(feature = "local_playback"))]
     if ctx.config.local_playback.is_some() {
         status_warn!(
@@ -810,7 +810,7 @@ fn main_task<B: Backend + std::io::Write>(
                 #[cfg(feature = "local_playback")]
                 AppEvent::LocalPlayback(event) => {
                     if let Some(local_playback) = &mut local_playback {
-                        local_playback.on_event(event, &ctx);
+                        local_playback.on_event(event, &mut ctx);
                     }
                 }
                 AppEvent::Reconnected => {

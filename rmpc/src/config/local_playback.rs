@@ -9,6 +9,9 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 #[serde(default)]
 pub struct LocalPlaybackConfig {
+    /// Whether local playback is on when rmpc starts. The action
+    /// `ToggleLocalPlayback` switches it on and off.
+    pub enabled: bool,
     /// The Snapcast room's identity (`host-id`). Default: `<hostname>-rmpc`.
     pub room: Option<String>,
     /// The name Snapcast controllers show for a new room. Default: the
@@ -27,6 +30,7 @@ pub struct LocalPlaybackConfig {
 impl Default for LocalPlaybackConfig {
     fn default() -> Self {
         Self {
+            enabled: true,
             room: None,
             name: None,
             sink: "autoaudiosink".to_owned(),

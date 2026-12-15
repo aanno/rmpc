@@ -77,6 +77,7 @@
             "u":          Update,
             "U":          Rescan,
             "R":          AddRandom,
+            "H":          ToggleLocalPlayback,
         },
         navigation: {
             "<C-c>":      Close,

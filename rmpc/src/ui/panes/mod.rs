@@ -631,6 +631,15 @@ impl Property<PropertyKind> {
                         if status.random { on_style } else { off_style }.unwrap_or(style),
                     )))
                 }
+                StatusProperty::LocalPlayback { on_label, off_label, on_style, off_style } => {
+                    match ctx.local_playback_on {
+                        Some(on) => Some(Either::Left(Span::styled(
+                            if on { on_label } else { off_label },
+                            if on { on_style } else { off_style }.unwrap_or(style),
+                        ))),
+                        None => self.default_as_span(song, ctx, tag_separator, strategy),
+                    }
+                }
                 StatusProperty::Consume {
                     on_label,
                     off_label,
@@ -769,7 +778,7 @@ impl Property<PropertyKind> {
                 }
                 WidgetProperty::States { active_style, separator_style } => {
                     let separator = Span::styled(" / ", *separator_style);
-                    Some(Either::Right(vec![
+                    let mut spans = vec![
                         Span::styled("Repeat", if status.repeat { *active_style } else { style }),
                         separator.clone(),
                         Span::styled("Random", if status.random { *active_style } else { style }),
@@ -779,13 +788,19 @@ impl Property<PropertyKind> {
                             OnOffOneshot::Off => Span::styled("Consume", style),
                             OnOffOneshot::Oneshot => Span::styled("Oneshot(C)", *active_style),
                         },
-                        separator,
+                        separator.clone(),
                         match status.single {
                             OnOffOneshot::On => Span::styled("Single", *active_style),
                             OnOffOneshot::Off => Span::styled("Single", style),
                             OnOffOneshot::Oneshot => Span::styled("Oneshot(S)", *active_style),
                         },
-                    ]))
+                    ];
+                    // Only when rmpc was built with local playback.
+                    if let Some(on) = ctx.local_playback_on {
+                        spans.push(separator);
+                        spans.push(Span::styled("Local", if on { *active_style } else { style }));
+                    }
+                    Some(Either::Right(spans))
                 }
                 WidgetProperty::ScanStatus => ctx
                     .db_update_start
@@ -1719,6 +1734,70 @@ mod format_tests {
                 result,
                 Some(either::Either::<Span<'_>, Vec<Span<'_>>>::Left(Span::raw("")))
             );
+        }
+
+        #[rstest]
+        #[case(None, None)]
+        #[case(Some(false), Some("off"))]
+        #[case(Some(true), Some("on"))]
+        fn local_playback_label_follows_its_state(
+            mut ctx: Ctx,
+            #[case] local_playback_on: Option<bool>,
+            #[case] expected: Option<&str>,
+        ) {
+            ctx.local_playback_on = local_playback_on;
+            let format = Property::<PropertyKind> {
+                kind: PropertyKindOrText::Property(PropertyKind::Status(
+                    StatusProperty::LocalPlayback {
+                        on_label: "on".to_owned(),
+                        off_label: "off".to_owned(),
+                        on_style: None,
+                        off_style: None,
+                    },
+                )),
+                style: None,
+                default: None,
+            };
+
+            let result = format.as_span(None, &ctx, "", TagResolutionStrategy::All);
+
+            assert_eq!(
+                result,
+                expected
+                    .map(|label| either::Either::<Span<'_>, Vec<Span<'_>>>::Left(Span::raw(label)))
+            );
+        }
+
+        #[rstest]
+        #[case(None, None)]
+        #[case(Some(false), Some(false))]
+        #[case(Some(true), Some(true))]
+        fn states_show_local_playback_when_built_in(
+            mut ctx: Ctx,
+            #[case] local_playback_on: Option<bool>,
+            #[case] expected_local_active: Option<bool>,
+        ) {
+            ctx.local_playback_on = local_playback_on;
+            let active_style = Style::default().red();
+            let format = Property::<PropertyKind> {
+                kind: PropertyKindOrText::Property(PropertyKind::Widget(
+                    crate::ui::panes::WidgetProperty::States {
+                        active_style,
+                        separator_style: Style::default(),
+                    },
+                )),
+                style: None,
+                default: None,
+            };
+
+            let Some(either::Either::Right(spans)) =
+                format.as_span(None, &ctx, "", TagResolutionStrategy::All)
+            else {
+                panic!("expected spans");
+            };
+
+            let local = spans.iter().find(|span| span.content == "Local");
+            assert_eq!(local.map(|span| span.style == active_style), expected_local_active);
         }
 
         #[rstest]

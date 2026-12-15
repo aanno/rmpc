@@ -443,7 +443,7 @@ pub fn components() -> HashMap<String, PaneOrSplitFile> {
                     }),
                 },
                 SubPaneFile {
-                    size: "6".to_string(),
+                    size: "7".to_string(),
                     background_color: None,
                     borders: BordersFile::NONE,
                     border_style: None,
@@ -551,6 +551,26 @@ pub fn components() -> HashMap<String, PaneOrSplitFile> {
                                             fg: Some("red".to_string()),
                                             bg: None,
                                             modifiers: Some(Modifiers::Bold),
+                                        }),
+                                    },
+                                )),
+                                style: None,
+                                default: None,
+                            },
+                            PropertyFile {
+                                kind: PropertyKindFileOrText::Property(PropertyKindFile::Status(
+                                    StatusPropertyFile::LocalPlayback {
+                                        on_label: "H".to_string(),
+                                        off_label: "H".to_string(),
+                                        on_style: Some(StyleFile {
+                                            fg: Some("yellow".to_string()),
+                                            bg: None,
+                                            modifiers: Some(Modifiers::Bold),
+                                        }),
+                                        off_style: Some(StyleFile {
+                                            fg: Some("blue".to_string()),
+                                            bg: None,
+                                            modifiers: Some(Modifiers::Dim),
                                         }),
                                     },
                                 )),

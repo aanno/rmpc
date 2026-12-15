@@ -228,7 +228,7 @@
                     pane: Pane(Property(content: [(kind: Property(Status(InputBuffer())), style: (fg: "blue"), align: Left)]))
                 ),
                 (
-                    size: "6",
+                    size: "7",
                     pane: Pane(Property(content: [
                         (kind: Text("["), style: (fg: "blue", modifiers: "Bold")),
                         (kind: Property(Status(RepeatV2(
@@ -258,6 +258,12 @@
                             on_style: (fg: "yellow", modifiers: "Bold"),
                             off_style: (fg: "blue", modifiers: "Dim"),
                             oneshot_style: (fg: "red", modifiers: "Bold"),
+                        )))),
+                        (kind: Property(Status(LocalPlayback(
+                            on_label: "H",
+                            off_label: "H",
+                            on_style: (fg: "yellow", modifiers: "Bold"),
+                            off_style: (fg: "blue", modifiers: "Dim"),
                         )))),
                         (kind: Text("]"), style: (fg: "blue", modifiers: "Bold")),
                         ],

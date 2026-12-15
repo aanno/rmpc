@@ -533,6 +533,20 @@ impl<'ui> Ui<'ui> {
                         Ok(())
                     });
                 }
+                #[cfg(feature = "local_playback")]
+                GlobalAction::ToggleLocalPlayback => {
+                    use crate::{
+                        core::local_playback::LocalPlaybackEvent,
+                        shared::events::AppEvent,
+                    };
+                    ctx.app_event_sender
+                        .send(AppEvent::LocalPlayback(LocalPlaybackEvent::Toggle))
+                        .context("Failed to toggle local playback")?;
+                }
+                #[cfg(not(feature = "local_playback"))]
+                GlobalAction::ToggleLocalPlayback => {
+                    status_warn!("rmpc was built without the feature local_playback");
+                }
                 GlobalAction::TogglePause => {
                     if matches!(ctx.status.state, State::Play | State::Pause) {
                         ctx.command(move |_, client| {

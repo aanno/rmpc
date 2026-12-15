@@ -112,6 +112,7 @@ impl Default for KeyConfigFile {
             (s().char('u'),                       G::Update),
             (s().char('U'),                       G::Rescan),
             (s().char('R'),                       G::AddRandom),
+            (s().char('H'),                       G::ToggleLocalPlayback),
         ]);
 
         let navigation = HashMap::from([

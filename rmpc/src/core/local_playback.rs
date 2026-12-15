@@ -18,6 +18,7 @@ use mpd_stream_player::{
 use rmpc_mpd::{address::MpdAddress, commands::State};
 
 use crate::{
+    config::local_playback::LocalPlaybackConfig,
     ctx::Ctx,
     shared::{
         events::AppEvent,
@@ -34,9 +35,13 @@ pub(crate) enum LocalPlaybackEvent {
     Player(Event),
     /// Time to build the pipeline of this generation again.
     Retry { generation: u64 },
+    /// The user switches local playback on or off.
+    Toggle,
 }
 
 pub(crate) struct LocalPlayback {
+    /// Off: no pipeline, whatever the partition does.
+    on: bool,
     player: Player,
     /// The host rmpc reached MPD at, for the placeholder `<MPD>`.
     host: String,
@@ -45,11 +50,16 @@ pub(crate) struct LocalPlayback {
 }
 
 impl LocalPlayback {
-    /// Starts local playback if it is configured.
-    pub(crate) fn new(ctx: &Ctx) -> Option<Self> {
-        let config = ctx.config.local_playback.as_ref()?;
+    /// Local playback, on if it is configured (and `enabled`). Without a
+    /// `local_playback` section it starts off, with the defaults, so that
+    /// `ToggleLocalPlayback` still works.
+    pub(crate) fn new(ctx: &mut Ctx) -> Option<Self> {
+        let config = ctx.config.local_playback.clone().unwrap_or_else(|| LocalPlaybackConfig {
+            enabled: false,
+            ..LocalPlaybackConfig::default()
+        });
         if let Err(err) = mpd_stream_player::init() {
-            status_error!("Local playback is off: {err}");
+            status_error!("Local playback is not available: {err}");
             return None;
         }
         let hostname = sysinfo::System::host_name().unwrap_or_else(|| "localhost".to_owned());
@@ -67,11 +77,13 @@ impl LocalPlayback {
             let _ = tx.send(AppEvent::LocalPlayback(LocalPlaybackEvent::Player(event)));
         });
         let mut local_playback = Self {
+            on: config.enabled,
             player,
             host: placeholder_host(&ctx.config.address),
-            fallback_url: config.fallback_url.clone(),
+            fallback_url: config.fallback_url,
             retry_delay: FIRST_RETRY,
         };
+        ctx.local_playback_on = Some(local_playback.on);
         local_playback.update(ctx);
         Some(local_playback)
     }
@@ -79,6 +91,10 @@ impl LocalPlayback {
     /// Applies the play rule to the partition's state and the streams its
     /// outputs publish. Call it whenever either may have changed.
     pub(crate) fn update(&mut self, ctx: &Ctx) {
+        if !self.on {
+            self.apply(PlayState::Stop, None);
+            return;
+        }
         let state = match ctx.status.state {
             State::Play => PlayState::Play,
             State::Pause => PlayState::Pause,
@@ -116,7 +132,7 @@ impl LocalPlayback {
         }
     }
 
-    pub(crate) fn on_event(&mut self, event: LocalPlaybackEvent, ctx: &Ctx) {
+    pub(crate) fn on_event(&mut self, event: LocalPlaybackEvent, ctx: &mut Ctx) {
         // Late events of a pipeline that was replaced.
         if let LocalPlaybackEvent::Player(event) = &event
             && event.generation() != self.player.generation()
@@ -139,7 +155,9 @@ impl LocalPlayback {
             LocalPlaybackEvent::Player(Event::Session { details, .. }) => {
                 log::debug!(details = details.as_str(); "Local playback: Snapcast session");
             }
-            LocalPlaybackEvent::Retry { generation } if generation == self.player.generation() => {
+            LocalPlaybackEvent::Retry { generation }
+                if self.on && generation == self.player.generation() =>
+            {
                 log::info!("Local playback starts again");
                 if let Err(err) = self.player.restart() {
                     status_error!("Local playback failed: {err}");
@@ -147,6 +165,17 @@ impl LocalPlayback {
                 }
             }
             LocalPlaybackEvent::Retry { .. } => {}
+            LocalPlaybackEvent::Toggle => {
+                self.on = !self.on;
+                ctx.local_playback_on = Some(self.on);
+                if self.on {
+                    status_info!("Local playback on");
+                } else {
+                    status_info!("Local playback off");
+                }
+                self.update(ctx);
+                ctx.render().ok();
+            }
         }
     }
 

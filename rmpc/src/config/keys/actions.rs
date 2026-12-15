@@ -41,6 +41,7 @@ pub enum GlobalAction {
     ToggleConsume,
     ToggleSingleOnOff,
     ToggleConsumeOnOff,
+    ToggleLocalPlayback,
     TogglePause,
     Pause,
     Unpause,
@@ -92,6 +93,7 @@ pub enum GlobalActionFile {
     ToggleConsume,
     ToggleSingleOnOff,
     ToggleConsumeOnOff,
+    ToggleLocalPlayback,
     TogglePause,
     Pause,
     Unpause,
@@ -178,6 +180,7 @@ impl From<GlobalActionFile> for GlobalAction {
             GlobalActionFile::AddRandom => GlobalAction::AddRandom,
             GlobalActionFile::ToggleSingleOnOff => GlobalAction::ToggleSingleOnOff,
             GlobalActionFile::ToggleConsumeOnOff => GlobalAction::ToggleConsumeOnOff,
+            GlobalActionFile::ToggleLocalPlayback => GlobalAction::ToggleLocalPlayback,
             GlobalActionFile::Partition { name, autocreate } => {
                 GlobalAction::Partition { name, autocreate }
             }
@@ -230,6 +233,7 @@ impl ToDescription for GlobalAction {
             GlobalAction::AddRandom => "Add random songs to the queue".into(),
             GlobalAction::ToggleSingleOnOff => "Toggle single mode on or off, skipping oneshot".into(),
             GlobalAction::ToggleConsumeOnOff => "Toggle consume mode on or off, skipping oneshot".into(),
+            GlobalAction::ToggleLocalPlayback => "Play the partition's stream on this machine, or stop".into(),
             GlobalAction::Partition { name: Some(name), .. }=> format!("Switch to '{name}' partition").into(),
             GlobalAction::Partition { name: None, .. }=> "Open partition management modal".into(),
         }
